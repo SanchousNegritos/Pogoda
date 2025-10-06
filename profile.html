@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Личный кабинет - Weather Magic</title>
+    <link rel="stylesheet" href="profile.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="profile-container">
+        <header class="profile-header">
+            <div class="header-content">
+                <h1>Weather Magic</h1>
+                <div class="navigation">
+                    <button class="nav-btn" onclick="window.location.href='index.html'">🌤️ Погода</button>
+                    <button class="nav-btn active">👤 Личный кабинет</button>
+                </div>
+                <div class="user-section">
+                    <div id="user-info" class="hidden">
+                        <span id="user-name"></span>
+                        <button id="logout-btn">Выйти</button>
+                    </div>
+                    <button id="auth-btn" class="auth-button">Войти</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="profile-main">
+            <div class="profile-content">
+                <div class="profile-header-section">
+                    <div class="profile-avatar">
+                        <div class="avatar-icon">👤</div>
+                    </div>
+                    <div class="profile-info">
+                        <h2 id="profile-user-name">Гость</h2>
+                        <p id="profile-user-email">Войдите в систему</p>
+                        <div class="profile-stats">
+                            <div class="stat-item">
+                                <span class="stat-number" id="days-used">0</span>
+                                <span class="stat-label">дней с нами</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number" id="cities-searched">0</span>
+                                <span class="stat-label">городов найдено</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number" id="total-searches">0</span>
+                                <span class="stat-label">всего поисков</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-sections">
+                    <!-- История поиска на всю ширину -->
+                    <div class="profile-section full-width">
+                        <h3>📊 История поиска</h3>
+                        <div class="search-history-container">
+                            <div class="search-history" id="search-history">
+                                <div class="empty-state">Войдите в систему чтобы видеть историю поиска</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="profile-section">
+                        <h3>⚙️ Настройки</h3>
+                        <div class="settings-grid">
+                            <div class="setting-item">
+                                <label class="setting-label">
+                                    <input type="checkbox" id="save-location" class="setting-checkbox">
+                                    <span class="checkmark"></span>
+                                    Сохранять историю поиска
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <label class="setting-label">
+                                    <input type="checkbox" id="notifications" class="setting-checkbox">
+                                    <span class="checkmark"></span>
+                                    Уведомления о погоде
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <label class="setting-label">Единицы измерения:</label>
+                                <select id="temperature-unit" class="setting-select">
+                                    <option value="celsius">Цельсий (°C)</option>
+                                    <option value="fahrenheit">Фаренгейт (°F)</option>
+                                </select>
+                            </div>
+                            <div class="setting-item">
+                                <label class="setting-label">Тема интерфейса:</label>
+                                <select id="theme-select" class="setting-select">
+                                    <option value="light">Светлая</option>
+                                    <option value="dark">Темная</option>
+                                    <option value="auto">Авто</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button id="save-preferences" class="save-button">Сохранить настройки</button>
+                    </div>
+                    
+                    <div class="profile-section">
+                        <h3>📈 Статистика</h3>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-icon">🌡️</div>
+                                <div class="stat-content">
+                                    <div class="stat-value" id="avg-temperature">-</div>
+                                    <div class="stat-label">Средняя температура</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">🌧️</div>
+                                <div class="stat-content">
+                                    <div class="stat-value" id="rainy-days">0</div>
+                                    <div class="stat-label">Дождливых дней</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">☀️</div>
+                                <div class="stat-content">
+                                    <div class="stat-value" id="sunny-days">0</div>
+                                    <div class="stat-label">Солнечных дней</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">📍</div>
+                                <div class="stat-content">
+                                    <div class="stat-value" id="favorite-city">-</div>
+                                    <div class="stat-label">Любимый город</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="profile-section">
+                        <h3>🎯 Достижения</h3>
+                        <div class="achievements-grid" id="achievements-grid">
+                            <div class="achievement-card locked">
+                                <div class="achievement-icon">🔍</div>
+                                <div class="achievement-info">
+                                    <div class="achievement-title">Первый поиск</div>
+                                    <div class="achievement-desc">Выполните первый поиск погоды</div>
+                                </div>
+                            </div>
+                            <div class="achievement-card locked">
+                                <div class="achievement-icon">🏙️</div>
+                                <div class="achievement-info">
+                                    <div class="achievement-title">Исследователь</div>
+                                    <div class="achievement-desc">Найдите погоду в 5 разных городах</div>
+                                </div>
+                            </div>
+                            <div class="achievement-card locked">
+                                <div class="achievement-icon">☀️</div>
+                                <div class="achievement-info">
+                                    <div class="achievement-title">Солнечный день</div>
+                                    <div class="achievement-desc">Найдите солнечную погоду 10 раз</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Модальные окна для авторизации и регистрации -->
+    <div id="auth-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div class="auth-tabs">
+                <button class="tab-btn active" data-tab="login">Вход</button>
+                <button class="tab-btn" data-tab="register">Регистрация</button>
+            </div>
+            
+            <div id="login-tab" class="tab-content active">
+                <h2>Вход в аккаунт</h2>
+                <form id="login-form">
+                    <input type="email" id="login-email" placeholder="Email" required>
+                    <input type="password" id="login-password" placeholder="Пароль" required>
+                    <button type="submit">Войти</button>
+                </form>
+            </div>
+            
+            <div id="register-tab" class="tab-content">
+                <h2>Регистрация</h2>
+                <form id="register-form">
+                    <input type="text" id="register-name" placeholder="Имя" required>
+                    <input type="email" id="register-email" placeholder="Email" required>
+                    <input type="password" id="register-password" placeholder="Пароль" required>
+                    <button type="submit">Зарегистрироваться</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="profile.js"></script>
+</body>
+</html>
