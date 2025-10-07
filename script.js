@@ -1,139 +1,3 @@
-// ==================== СИСТЕМА НАСТРОЕК ====================
-console.log('Инициализация системы настроек...');
-
-// Глобальная система настроек
-window.Settings = {
-    // Настройки по умолчанию
-    defaultSettings: {
-        saveLocation: true,
-        notifications: true,
-        temperatureUnit: 'celsius',
-        theme: 'light'
-    },
-
-    // Загрузка настроек
-    loadSettings() {
-        try {
-            const saved = localStorage.getItem('weatherAppSettings');
-            if (saved) {
-                const parsed = JSON.parse(saved);
-                console.log('Настройки загружены:', parsed);
-                return { ...this.defaultSettings, ...parsed };
-            }
-        } catch (error) {
-            console.error('Ошибка загрузки настроек:', error);
-        }
-        return { ...this.defaultSettings };
-    },
-
-    // Сохранение настроек
-    saveSettings(newSettings) {
-        try {
-            const current = this.loadSettings();
-            const updated = { ...current, ...newSettings };
-            localStorage.setItem('weatherAppSettings', JSON.stringify(updated));
-            console.log('Настройки сохранены:', updated);
-            
-            // Применяем настройки
-            this.applySettings(updated);
-            
-            // Отправляем событие
-            document.dispatchEvent(new CustomEvent('settingsChanged', {
-                detail: { settings: updated }
-            }));
-            
-            return true;
-        } catch (error) {
-            console.error('Ошибка сохранения настроек:', error);
-            return false;
-        }
-    },
-
-    // Получение настройки
-    get(key) {
-        const settings = this.loadSettings();
-        return settings[key];
-    },
-
-    // Установка настройки
-    set(key, value) {
-        return this.saveSettings({ [key]: value });
-    },
-
-    // Получение всех настроек
-    getAll() {
-        return this.loadSettings();
-    },
-
-    // Применение настроек
-    applySettings(settings = null) {
-        const currentSettings = settings || this.loadSettings();
-        this.applyTheme(currentSettings.theme);
-        this.applyTemperatureUnit(currentSettings.temperatureUnit);
-    },
-
-    // Применение темы
-    applyTheme(theme) {
-        // Удаляем старые классы тем
-        document.body.classList.remove('theme-light', 'theme-dark', 'theme-auto');
-        
-        // Добавляем новую тему
-        document.body.classList.add(`theme-${theme}`);
-        
-        // Применяем CSS переменные
-        this.updateCSSVariables(theme);
-    },
-
-    // Обновление CSS переменных
-    updateCSSVariables(theme) {
-        const root = document.documentElement;
-        
-        if (theme === 'dark') {
-            root.style.setProperty('--bg-primary', '#1a1a1a');
-            root.style.setProperty('--bg-secondary', '#2d2d2d');
-            root.style.setProperty('--text-primary', '#ffffff');
-            root.style.setProperty('--text-secondary', '#b0b0b0');
-            root.style.setProperty('--accent-color', '#5d7bc6');
-            root.style.setProperty('--border-color', '#404040');
-        } else if (theme === 'auto') {
-            // Автоматическая тема
-            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-                root.style.setProperty('--bg-primary', '#1a1a1a');
-                root.style.setProperty('--bg-secondary', '#2d2d2d');
-                root.style.setProperty('--text-primary', '#ffffff');
-                root.style.setProperty('--text-secondary', '#b0b0b0');
-                root.style.setProperty('--accent-color', '#5d7bc6');
-                root.style.setProperty('--border-color', '#404040');
-            } else {
-                root.style.setProperty('--bg-primary', '#f5f7fa');
-                root.style.setProperty('--bg-secondary', '#ffffff');
-                root.style.setProperty('--text-primary', '#333333');
-                root.style.setProperty('--text-secondary', '#666666');
-                root.style.setProperty('--accent-color', '#4b6cb7');
-                root.style.setProperty('--border-color', '#e0e0e0');
-            }
-        } else {
-            // Светлая тема
-            root.style.setProperty('--bg-primary', '#f5f7fa');
-            root.style.setProperty('--bg-secondary', '#ffffff');
-            root.style.setProperty('--text-primary', '#333333');
-            root.style.setProperty('--text-secondary', '#666666');
-            root.style.setProperty('--accent-color', '#4b6cb7');
-            root.style.setProperty('--border-color', '#e0e0e0');
-        }
-    },
-
-    // Применение единиц измерения температуры
-    applyTemperatureUnit(unit) {
-        console.log('Установлена единица измерения температуры:', unit);
-    }
-};
-
-// Инициализация настроек при загрузке
-document.addEventListener('DOMContentLoaded', function() {
-    Settings.applySettings();
-});
-
 // ==================== ОСНОВНОЙ КОД ПРИЛОЖЕНИЯ ====================
 
 // Система пользователей
@@ -176,8 +40,10 @@ let tempChart;
 document.addEventListener('DOMContentLoaded', function() {
     console.log('Инициализация приложения...');
     
-    // Применяем настройки
-    Settings.applySettings();
+    // Убедимся что настройки применены
+    if (typeof Settings !== 'undefined') {
+        Settings.applySettings();
+    }
     
     // Загружаем настройки пользователя если он авторизован
     loadUserSettings();
@@ -187,7 +53,38 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Слушаем изменения настроек
     document.addEventListener('settingsChanged', handleSettingsChanged);
+    
+    // Инициализация плавной прокрутки
+    initSmoothScroll();
 });
+
+// Инициализация плавной прокрутки
+function initSmoothScroll() {
+    document.querySelectorAll('.main-nav a').forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const targetId = this.getAttribute('href').substring(1);
+            const targetSection = document.getElementById(targetId);
+            if (targetSection) {
+                targetSection.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+}
+
+// Функция для плавной прокрутки (глобальная для использования в HTML)
+window.scrollToSection = function(sectionId) {
+    const targetSection = document.getElementById(sectionId);
+    if (targetSection) {
+        targetSection.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+        });
+    }
+};
 
 // Загрузка настроек пользователя
 function loadUserSettings() {
@@ -197,7 +94,9 @@ function loadUserSettings() {
             currentUser = JSON.parse(savedUser);
             if (currentUser && users[currentUser.email] && users[currentUser.email].preferences) {
                 // Загружаем настройки пользователя
-                Settings.saveSettings(users[currentUser.email].preferences);
+                if (typeof Settings !== 'undefined') {
+                    Settings.saveSettings(users[currentUser.email].preferences);
+                }
             }
         } catch (e) {
             console.error('Ошибка при загрузке настроек пользователя:', e);
@@ -219,11 +118,11 @@ function handleSettingsChanged(event) {
     updateTemperatureDisplay();
 }
 
-// Обновление отображения температуры
-function updateTemperatureDisplay() {
+// Обновление отображение температуры (глобальная функция)
+window.updateTemperatureDisplay = function() {
     // Если есть текущие данные о погоде, пересчитываем отображение
     const currentTempText = currentTemp.textContent;
-    if (currentTempText && currentTempText !== '--°C') {
+    if (currentTempText && currentTempText !== '--°C' && !currentTempText.includes('--')) {
         const temperature = parseInt(currentTempText);
         const unit = Settings.get('temperatureUnit');
         
@@ -240,7 +139,7 @@ function updateTemperatureDisplay() {
             updateForecastTemperatures();
         }
     }
-}
+};
 
 // Обновление температур в прогнозе
 function updateForecastTemperatures() {
@@ -249,7 +148,7 @@ function updateForecastTemperatures() {
     
     forecastItems.forEach(item => {
         const tempText = item.textContent;
-        if (tempText !== '--°C') {
+        if (tempText !== '--°C' && !tempText.includes('--')) {
             const temperature = parseInt(tempText);
             if (unit === 'fahrenheit') {
                 const fahrenheit = (temperature * 9/5) + 32;
@@ -279,11 +178,11 @@ function initAuthSystem() {
     }
     
     // Обработчики событий для модального окна
-    authBtn.addEventListener('click', () => {
+    if (authBtn) authBtn.addEventListener('click', () => {
         authModal.style.display = 'block';
     });
     
-    closeModal.addEventListener('click', () => {
+    if (closeModal) closeModal.addEventListener('click', () => {
         authModal.style.display = 'none';
     });
     
@@ -294,27 +193,24 @@ function initAuthSystem() {
     });
     
     // Обработчики для вкладок
-    tabBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            const tabId = btn.getAttribute('data-tab');
-            switchAuthTab(tabId);
+    if (tabBtns.length > 0) {
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabId = btn.getAttribute('data-tab');
+                switchAuthTab(tabId);
+            });
         });
-    });
+    }
     
     // Обработчики форм
-    loginForm.addEventListener('submit', handleLogin);
-    registerForm.addEventListener('submit', handleRegister);
-    logoutBtn.addEventListener('click', handleLogout);
+    if (loginForm) loginForm.addEventListener('submit', handleLogin);
+    if (registerForm) registerForm.addEventListener('submit', handleRegister);
+    if (logoutBtn) logoutBtn.addEventListener('click', handleLogout);
 }
 
 // Инициализация системы погоды
 function initWeatherSystem() {
     console.log('Инициализация системы погоды...');
-     if (window.location.hash === '#weather') {
-        setTimeout(() => {
-            scrollToSection('weather');
-        }, 500);
-    }
     
     try {
         // Инициализация карты (центр на Бресте)
@@ -371,7 +267,7 @@ function initWeatherSystem() {
         console.log('График инициализирован');
         
         // Обработчик кнопки поиска
-        searchBtn.addEventListener('click', () => {
+        if (searchBtn) searchBtn.addEventListener('click', () => {
             const city = cityInput.value.trim();
             if (city) {
                 console.log('Поиск погоды для города:', city);
@@ -382,7 +278,7 @@ function initWeatherSystem() {
         });
         
         // Обработчик нажатия Enter в поле ввода
-        cityInput.addEventListener('keypress', (e) => {
+        if (cityInput) cityInput.addEventListener('keypress', (e) => {
             if (e.key === 'Enter') {
                 const city = cityInput.value.trim();
                 if (city) {
@@ -392,7 +288,7 @@ function initWeatherSystem() {
         });
         
         // Обработчик кнопки определения местоположения
-        locateBtn.addEventListener('click', () => {
+        if (locateBtn) locateBtn.addEventListener('click', () => {
             console.log('Определение местоположения...');
             if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition(
@@ -475,7 +371,7 @@ function handleLogin(e) {
         loginForm.reset();
         
         // Загружаем настройки пользователя
-        if (users[email].preferences) {
+        if (users[email].preferences && typeof Settings !== 'undefined') {
             Settings.saveSettings(users[email].preferences);
         }
         
@@ -552,12 +448,12 @@ function handleLogout() {
 // Обновление интерфейса в зависимости от статуса пользователя
 function updateUIForUser() {
     if (currentUser) {
-        authBtn.classList.add('hidden');
-        userInfo.classList.remove('hidden');
-        userName.textContent = currentUser.name;
+        if (authBtn) authBtn.classList.add('hidden');
+        if (userInfo) userInfo.classList.remove('hidden');
+        if (userName) userName.textContent = currentUser.name;
     } else {
-        authBtn.classList.remove('hidden');
-        userInfo.classList.add('hidden');
+        if (authBtn) authBtn.classList.remove('hidden');
+        if (userInfo) userInfo.classList.add('hidden');
     }
 }
 
@@ -566,10 +462,10 @@ function fetchWeather(city) {
     console.log('Запрос погоды для города:', city);
     
     // Показываем состояние загрузки
-    cityName.textContent = 'Загрузка...';
-    currentTemp.textContent = '--°C';
-    weatherDesc.textContent = 'Получение данных...';
-    mainIcon.textContent = '⏳';
+    if (cityName) cityName.textContent = 'Загрузка...';
+    if (currentTemp) currentTemp.textContent = '--°C';
+    if (weatherDesc) weatherDesc.textContent = 'Получение данных...';
+    if (mainIcon) mainIcon.textContent = '⏳';
     
     // Текущая погода
     fetch(`https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&units=metric&appid=${API_KEY}&lang=ru`)
@@ -584,7 +480,7 @@ function fetchWeather(city) {
             if (data.cod === 200) {
                 displayCurrentWeather(data);
                 addWeatherMarker(data);
-                weatherMap.setView([data.coord.lat, data.coord.lon], 12);
+                if (weatherMap) weatherMap.setView([data.coord.lat, data.coord.lon], 12);
                 
                 // Добавляем в историю после успешного получения данных
                 if (currentUser) {
@@ -596,9 +492,9 @@ function fetchWeather(city) {
         })
         .catch(error => {
             console.error('Ошибка при получении данных:', error);
-            cityName.textContent = 'Ошибка';
-            weatherDesc.textContent = 'Не удалось загрузить данные';
-            mainIcon.textContent = '❌';
+            if (cityName) cityName.textContent = 'Ошибка';
+            if (weatherDesc) weatherDesc.textContent = 'Не удалось загрузить данные';
+            if (mainIcon) mainIcon.textContent = '❌';
             showNotification(`Ошибка: ${error.message}`, 'error');
         });
     
@@ -641,7 +537,7 @@ function fetchWeatherByCoords(lat, lon) {
                 displayCurrentWeather(data);
                 addWeatherMarker(data);
                 // Обновляем поле ввода с названием города
-                cityInput.value = data.name;
+                if (cityInput) cityInput.value = data.name;
                 
                 if (currentUser) {
                     addToSearchHistory(data.name, data);
@@ -670,6 +566,8 @@ function fetchWeatherByCoords(lat, lon) {
 // Добавление маркера на карту
 function addWeatherMarker(data) {
     try {
+        if (!weatherMap) return;
+        
         const { lat, lon } = data.coord;
         const city = data.name;
         const temp = Math.round(data.main.temp);
@@ -725,6 +623,8 @@ function addWeatherMarker(data) {
 
 // Отображение текущей погоды
 function displayCurrentWeather(data) {
+    if (!cityName || !currentTemp || !weatherDesc || !windSpeed || !humidity || !feelsLike || !mainIcon) return;
+    
     cityName.textContent = data.name;
     
     // Отображаем температуру в выбранных единицах
@@ -757,6 +657,8 @@ function displayCurrentWeather(data) {
 
 // Отображение прогноза на 5 дней
 function displayForecast(forecastData) {
+    if (!forecastList) return;
+    
     // Очищаем предыдущий прогноз
     forecastList.innerHTML = '';
     
@@ -798,6 +700,8 @@ function displayForecast(forecastData) {
 
 // Обновление графика температуры
 function updateTemperatureChart(forecastData) {
+    if (!tempChart) return;
+    
     const dailyForecast = forecastData.filter((item, index) => index % 8 === 0).slice(0, 5);
     
     const labels = dailyForecast.map(day => {
@@ -931,17 +835,18 @@ function showNotification(message, type = 'info') {
     // Стили для уведомления
     notification.style.cssText = `
         position: fixed;
-        top: 20px;
-        right: 20px;
-        padding: 15px 20px;
-        border-radius: 8px;
+        top: 100px;
+        right: 30px;
+        padding: 20px 25px;
+        border-radius: 12px;
         color: white;
-        z-index: 1001;
+        z-index: 3000;
         font-weight: 500;
-        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
         animation: slideIn 0.3s ease;
-        max-width: 300px;
+        max-width: 350px;
         word-wrap: break-word;
+        backdrop-filter: blur(10px);
     `;
     
     // Цвета в зависимости от типа

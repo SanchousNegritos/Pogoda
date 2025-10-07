@@ -8,7 +8,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="additional-styles.css">
 </head>
 <body>
     <!-- Модальные окна для авторизации и регистрации -->
@@ -44,27 +43,19 @@
     <!-- Шапка сайта -->
     <header class="main-header">
         <div class="header-container">
-            <!-- Логотип -->
             <div class="logo">
-                <svg width="40" height="40" viewBox="0 0 40 40" class="logo-icon">
-                    <path d="M20 5 L25 15 L35 15 L27 22 L30 32 L20 25 L10 32 L13 22 L5 15 L15 15 Z" 
-                          fill="#4b6cb7" stroke="#4b6cb7" stroke-width="2"/>
-                    <circle cx="20" cy="20" r="3" fill="#ff7e5f"/>
-                </svg>
-                <span class="logo-text">WeatherMagic</span>
+                <h1>🌤️ Weather Magic</h1>
             </div>
-
-            <!-- Навигационное меню -->
             <nav class="main-nav">
-                <a href="#home" class="nav-link active">Главная</a>
-                <a href="#slider" class="nav-link">Слайдер</a>
-                <a href="#cards" class="nav-link">Карточки</a>
-                <a href="#video" class="nav-link">Видео</a>
-                <a href="#form" class="nav-link">Форма</a>
-                <a href="#weather" class="nav-link">Погода</a>
+                <ul>
+                    <li><a href="#home">Главная</a></li>
+                    <li><a href="#weather">Погода</a></li>
+                    <li><a href="#slider">Слайдер</a></li>
+                    <li><a href="#cards">Карточки</a></li>
+                    <li><a href="#video">Видео</a></li>
+                    <li><a href="#contact">Контакты</a></li>
+                </ul>
             </nav>
-
-            <!-- Пользовательская секция -->
             <div class="user-section">
                 <div id="user-info" class="hidden">
                     <span id="user-name"></span>
@@ -77,106 +68,223 @@
     </header>
 
     <main>
-       <!-- Секция Главная -->
-<section id="home" class="section">
-    <div class="section-container">
-        <div class="hero-section">
-            <h1>Добро пожаловать в Weather Magic</h1>
-            <p>Инновационный сервис прогноза погоды с искусственным интеллектом</p>
-            <button class="cta-button" onclick="scrollToSection('weather')">Узнать погоду</button>
-        </div>
-    </div>
-</section>
+        <!-- Секция 1: Главная -->
+        <section id="home" class="hero-section">
+            <div class="hero-content">
+                <h2>Добро пожаловать в Weather Magic</h2>
+                <p>Инновационное приложение для прогноза погоды с креативным подходом и точными данными</p>
+                <button class="cta-button" onclick="scrollToSection('weather')">Узнать погоду</button>
+            </div>
+        </section>
 
-<!-- Секция Бесконечный слайдер -->
-<section id="slider" class="section">
-    <div class="section-container">
-        <h2>Наши возможности</h2>
-        <div class="slider-container">
-            <!-- слайдер -->
-        </div>
-    </div>
-</section>
+        <!-- Секция 2: Бесконечный слайдер -->
+        <section id="slider" class="slider-section">
+            <h2>Погода в разных городах мира</h2>
+            <div class="slider-container">
+                <div class="slider">
+                    <div class="slides">
+                        <!-- Слайды будут генерироваться через JavaScript -->
+                    </div>
+                </div>
+                <button class="slider-btn prev">&#10094;</button>
+                <button class="slider-btn next">&#10095;</button>
+                <div class="slider-dots">
+                    <!-- Точки будут генерироваться через JavaScript -->
+                </div>
+            </div>
+        </section>
 
-<!-- Секция Карточки -->
-<section id="cards" class="section">
-    <div class="section-container">
-        <h2>Популярные направления</h2>
-        <div class="cards-container" id="cards-container">
-            <!-- карточки -->
-        </div>
-    </div>
-</section>
+        <!-- Секция 3: Основной функционал погоды -->
+        <section id="weather" class="weather-section">
+            <div class="weather-container">
+                <div class="weather-header">
+                    <div class="header-top">
+                        <h2>Точный прогноз погоды</h2>
+                    </div>
+                    
+                    <div class="search-container">
+                        <input type="text" id="city-input" placeholder="Введите город..." value="Брест">
+                        <button id="search-btn">🔍 Поиск</button>
+                        <button id="locate-btn" class="locate-btn">📍 Мое местоположение</button>
+                    </div>
+                </div>
+                
+                <div class="main-content">
+                    <div class="weather-display">
+                        <div class="current-weather">
+                            <div class="weather-icon" id="main-icon">⏳</div>
+                            <div class="weather-info">
+                                <h2 id="city-name">Загрузка...</h2>
+                                <div class="temperature" id="current-temp">--°C</div>
+                                <div class="weather-description" id="weather-desc">Получение данных...</div>
+                            </div>
+                        </div>
+                        
+                        <div class="weather-details">
+                            <div class="detail-item">
+                                <span>💨 Ветер</span>
+                                <span id="wind-speed">-- км/ч</span>
+                            </div>
+                            <div class="detail-item">
+                                <span>💧 Влажность</span>
+                                <span id="humidity">--%</span>
+                            </div>
+                            <div class="detail-item">
+                                <span>🌡️ Ощущается</span>
+                                <span id="feels-like">--°C</span>
+                            </div>
+                        </div>
+                        
+                        <div class="chart-container">
+                            <h3>Температура на 5 дней</h3>
+                            <canvas id="temperature-chart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="right-column">
+                        <div class="map-container">
+                            <h3>Карта погоды</h3>
+                            <div id="weather-map"></div>
+                        </div>
+                        
+                        <div class="forecast-container">
+                            <h3>Прогноз на 5 дней</h3>
+                            <div class="forecast-list" id="forecast-list">
+                                <div class="forecast-item">
+                                    <div class="forecast-day">--</div>
+                                    <div class="forecast-icon">⏳</div>
+                                    <div class="forecast-temp">--°C</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-<!-- Секция Видео -->
-<section id="video" class="section">
-    <div class="section-container">
-        <h2>Как работает наш сервис</h2>
-        <div class="video-player-container">
-            <!-- видеоплеер -->
-        </div>
-    </div>
-</section>
+        <!-- Секция 4: Карточки -->
+        <section id="cards" class="cards-section">
+            <h2>Интересные факты о погоде</h2>
+            <div class="cards-container" id="cards-container">
+            </div>
+        </section>
 
-<!-- Секция Форма -->
-<section id="form" class="section">
-    <div class="section-container">
-        <h2>Свяжитесь с нами</h2>
-        <form id="contact-form" class="contact-form">
-            <!-- форма -->
-        </form>
-    </div>
-</section>
+        <!-- Секция 5: Видеопроигрыватель -->
+        <section id="video" class="video-section">
+            <h2>Чиловая музычка</h2>
+            <div class="video-player-container">
+                <video id="weather-video" class="video-player" poster="https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80">
+                    <source src="ппп.mp4" type="video/mp4">
+                    Ваш браузер не поддерживает видео тег.
+                </video>
+                <div class="video-controls">
+                    <button class="control-btn play-pause">▶️</button>
+                    <div class="volume-control">
+                        <button class="control-btn volume-btn">🔊</button>
+                        <input type="range" class="volume-slider" min="0" max="100" value="50">
+                    </div>
+                    <div class="progress-container">
+                        <progress class="progress-bar" value="0" max="100"></progress>
+                    </div>
+                    <button class="control-btn fullscreen-btn">⛶</button>
+                </div>
+            </div>
+            <div class="video-info">
+                <p>Управление: Пробел - play/pause, M - звук, F - полноэкранный режим, Стрелки ←→ перемотка</p>
+            </div>
+        </section>
 
-<!-- Секция Погода -->
-<section id="weather" class="section">
-    <div class="section-container">
-        <!-- погода -->
-    </div>
-</section>
+        <!-- Секция 6: Форма обратной связи -->
+        <section id="contact" class="contact-section">
+            <h2>Свяжитесь с нами</h2>
+            <p class="section-description">Оставьте свои данные и мы свяжемся с вами в ближайшее время</p>
+            
+            <form id="contact-form" class="contact-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="name">Имя *</label>
+                        <input type="text" id="name" name="name" placeholder="Введите ваше имя" required>
+                        <span class="error-message" id="name-error"></span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email *</label>
+                        <input type="email" id="email" name="email" placeholder="your@email.com" required>
+                        <span class="error-message" id="email-error"></span>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="phone">Телефон *</label>
+                        <input type="tel" id="phone" name="phone" placeholder="+375-XX-XXX-XX-XX" required>
+                        <span class="error-message" id="phone-error"></span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="gender">Пол *</label>
+                        <select id="gender" name="gender" required>
+                            <option value="">Выберите пол</option>
+                            <option value="male">Мужской</option>
+                            <option value="female">Женский</option>
+                        </select>
+                        <span class="error-message" id="gender-error"></span>
+                    </div>
+                </div>
+                
+                <div class="form-group full-width">
+                    <label for="message">Сообщение</label>
+                    <textarea id="message" name="message" placeholder="Расскажите о вашем вопросе или предложении..." rows="4"></textarea>
+                </div>
+                
+                <div class="form-submit">
+                    <button type="submit" id="submit-btn" class="submit-button" disabled>Отправить сообщение</button>
+                </div>
+            </form>
+        </section>
+    </main>
+
     <!-- Футер -->
- <footer class="main-footer">
-    <div class="footer-container">
-        <div class="footer-logo">
-            <svg width="30" height="30" viewBox="0 0 40 40" class="logo-icon">
-                <path d="M20 5 L25 15 L35 15 L27 22 L30 32 L20 25 L10 32 L13 22 L5 15 L15 15 Z" 
-                      fill="#ffffff" stroke="#ffffff" stroke-width="2"/>
-                <circle cx="20" cy="20" r="3" fill="#ff7e5f"/>
-            </svg>
-            <span class="logo-text">WeatherMagic</span>
+    <footer class="main-footer">
+        <div class="footer-container">
+            <div class="footer-logo">
+                <h3>🌤️ Weather Magic</h3>
+                <p>Инновационный прогноз погоды с 2025 года</p>
+                <p>Точные данные, красивые интерфейсы</p>
+            </div>
+            
+            <div class="footer-info">
+                <div class="student-info">
+                    <h4>Информация о разработчиках</h4>
+                    <p><strong>Работяги:</strong> Михальцевич А.Д Шульпин И.А</p>
+                    <p><strong>Группа:</strong> Т 292</p>
+                    <p><strong>Год создания:</strong> 2025</p>
+                </div>
+            </div>
+            
+            <div class="footer-social">
+                <h4>Свяжитесь со мной:</h4>
+                <div class="social-links">
+                    <a href="https://github.com/SanchousNegritos" target="_blank" rel="noopener noreferrer">
+                        <span>📘</span> GitHub
+                    </a>
+                    <a href="https://t.me/SanchousNegritos" target="_blank" rel="noopener noreferrer">
+                        <span>✈️</span> Telegram
+                    </a>
+                </div>
+            </div>
         </div>
         
-        <div class="footer-info">
-            <p><strong>Иван Иванов</strong></p>
-            <p>Группа: WEB-2023</p>
-            <p>© 2024 Weather Magic. Все права защищены.</p>
+        <div class="footer-bottom">
+            <p>&copy; 2025 Weather Magic. Все права защищены.</p>
+            <p>Создано с ❤️ для учебного проекта</p>
         </div>
-        
-        <div class="footer-links">
-            <a href="#home" class="footer-link">Главная</a>
-            <a href="#slider" class="footer-link">Слайдер</a>
-            <a href="#cards" class="footer-link">Карточки</a>
-            <a href="#video" class="footer-link">Видео</a>
-            <a href="#form" class="footer-link">Форма</a>
-            <a href="#weather" class="footer-link">Погода</a>
-        </div>
-        
-        <div class="social-links">
-            <a href="https://github.com/yourusername" target="_blank" title="GitHub">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-                </svg>
-            </a>
-            <a href="https://t.me/yourusername" target="_blank" title="Telegram">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 0c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.14.141-.259.259-.374.261l.213-3.053 5.56-5.022c.24-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.64-.203-.658-.64.136-.954l11.566-4.458c.538-.196 1.006.128.832.941z"/>
-                </svg>
-            </a>
-            <a href="mailto:your.email@example.com" target="_blank" title="Email">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 12.713l-11.985-9.713h23.97l-11.985 9.713zm0 2.574l-12-9.725v15.438h24v-15.438l-12 9.725z"/>
-                </svg>
-            </a>
-        </div>
-    </div>
-</footer>
+    </footer>
+    <script src="settings.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="script.js"></script>
+    <script src="slider.js"></script>
+    <script src="video-player.js"></script>
+    <script src="form-validation.js"></script>
+</body>
+</html>

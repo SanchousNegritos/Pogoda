@@ -1,154 +1,8 @@
-// ==================== СИСТЕМА НАСТРОЕК ДЛЯ ЛИЧНОГО КАБИНЕТА ====================
-console.log('Инициализация системы настроек для личного кабинета...');
-
-// Глобальная система настроек (если еще не создана)
-if (typeof Settings === 'undefined') {
-    console.log('Создаем Settings для личного кабинета...');
-    
-    window.Settings = {
-        // Настройки по умолчанию
-        defaultSettings: {
-            saveLocation: true,
-            notifications: true,
-            temperatureUnit: 'celsius',
-            theme: 'light'
-        },
-
-        // Загрузка настроек
-        loadSettings() {
-            try {
-                const saved = localStorage.getItem('weatherAppSettings');
-                if (saved) {
-                    const parsed = JSON.parse(saved);
-                    console.log('Настройки загружены:', parsed);
-                    return { ...this.defaultSettings, ...parsed };
-                }
-            } catch (error) {
-                console.error('Ошибка загрузки настроек:', error);
-            }
-            return { ...this.defaultSettings };
-        },
-
-        // Сохранение настроек
-        saveSettings(newSettings) {
-            try {
-                const current = this.loadSettings();
-                const updated = { ...current, ...newSettings };
-                localStorage.setItem('weatherAppSettings', JSON.stringify(updated));
-                console.log('Настройки сохранены:', updated);
-                
-                // Применяем настройки
-                this.applySettings(updated);
-                
-                // Отправляем событие
-                document.dispatchEvent(new CustomEvent('settingsChanged', {
-                    detail: { settings: updated }
-                }));
-                
-                return true;
-            } catch (error) {
-                console.error('Ошибка сохранения настроек:', error);
-                return false;
-            }
-        },
-
-        // Получение настройки
-        get(key) {
-            const settings = this.loadSettings();
-            return settings[key];
-        },
-
-        // Установка настройки
-        set(key, value) {
-            return this.saveSettings({ [key]: value });
-        },
-
-        // Получение всех настроек
-        getAll() {
-            return this.loadSettings();
-        },
-
-        // Применение настроек
-        applySettings(settings = null) {
-            const currentSettings = settings || this.loadSettings();
-            this.applyTheme(currentSettings.theme);
-        },
-
-        // Применение темы
-        applyTheme(theme) {
-            // Удаляем старые классы тем
-            document.body.classList.remove('theme-light', 'theme-dark', 'theme-auto');
-            
-            // Добавляем новую тему
-            document.body.classList.add(`theme-${theme}`);
-            
-            // Применяем CSS переменные
-            this.updateCSSVariables(theme);
-        },
-
-        // Обновление CSS переменных
-        updateCSSVariables(theme) {
-            const root = document.documentElement;
-            
-            if (theme === 'dark') {
-                root.style.setProperty('--bg-primary', '#1a1a1a');
-                root.style.setProperty('--bg-secondary', '#2d2d2d');
-                root.style.setProperty('--text-primary', '#ffffff');
-                root.style.setProperty('--text-secondary', '#b0b0b0');
-                root.style.setProperty('--accent-color', '#5d7bc6');
-                root.style.setProperty('--border-color', '#404040');
-            } else if (theme === 'auto') {
-                // Автоматическая тема
-                if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-                    root.style.setProperty('--bg-primary', '#1a1a1a');
-                    root.style.setProperty('--bg-secondary', '#2d2d2d');
-                    root.style.setProperty('--text-primary', '#ffffff');
-                    root.style.setProperty('--text-secondary', '#b0b0b0');
-                    root.style.setProperty('--accent-color', '#5d7bc6');
-                    root.style.setProperty('--border-color', '#404040');
-                } else {
-                    root.style.setProperty('--bg-primary', '#f5f7fa');
-                    root.style.setProperty('--bg-secondary', '#ffffff');
-                    root.style.setProperty('--text-primary', '#333333');
-                    root.style.setProperty('--text-secondary', '#666666');
-                    root.style.setProperty('--accent-color', '#4b6cb7');
-                    root.style.setProperty('--border-color', '#e0e0e0');
-                }
-            } else {
-                // Светлая тема
-                root.style.setProperty('--bg-primary', '#f5f7fa');
-                root.style.setProperty('--bg-secondary', '#ffffff');
-                root.style.setProperty('--text-primary', '#333333');
-                root.style.setProperty('--text-secondary', '#666666');
-                root.style.setProperty('--accent-color', '#4b6cb7');
-                root.style.setProperty('--border-color', '#e0e0e0');
-            }
-        }
-    };
-}
-
-// Инициализация настроек при загрузке
-document.addEventListener('DOMContentLoaded', function() {
-    Settings.applySettings();
-});
-
 // ==================== ОСНОВНОЙ КОД ЛИЧНОГО КАБИНЕТА ====================
 
 // Система пользователей
 let currentUser = null;
 let users = JSON.parse(localStorage.getItem('weatherAppUsers')) || {};
-
-// Элементы DOM для авторизации
-const authModal = document.getElementById('auth-modal');
-const authBtn = document.getElementById('auth-btn');
-const logoutBtn = document.getElementById('logout-btn');
-const userInfo = document.getElementById('user-info');
-const userName = document.getElementById('user-name');
-const closeModal = document.querySelector('.close');
-const loginForm = document.getElementById('login-form');
-const registerForm = document.getElementById('register-form');
-const tabBtns = document.querySelectorAll('.tab-btn');
-const tabContents = document.querySelectorAll('.tab-content');
 
 // Элементы профиля
 const profileUserName = document.getElementById('profile-user-name');
@@ -171,6 +25,12 @@ const achievementsGrid = document.getElementById('achievements-grid');
 // Инициализация приложения
 document.addEventListener('DOMContentLoaded', function() {
     console.log('Инициализация личного кабинета...');
+    
+    // Убедимся что настройки применены
+    if (typeof Settings !== 'undefined') {
+        Settings.applySettings();
+    }
+    
     initAuthSystem();
     checkAuthStatus();
     initSettingsForm();
@@ -184,11 +44,19 @@ function initAuthSystem() {
     console.log('Инициализация системы авторизации...');
     
     // Обработчики событий для модального окна
-    authBtn.addEventListener('click', () => {
+    const authModal = document.getElementById('auth-modal');
+    const authBtn = document.getElementById('auth-btn');
+    const logoutBtn = document.getElementById('logout-btn');
+    const closeModal = document.querySelector('.close');
+    const loginForm = document.getElementById('login-form');
+    const registerForm = document.getElementById('register-form');
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    
+    if (authBtn) authBtn.addEventListener('click', () => {
         authModal.style.display = 'block';
     });
     
-    closeModal.addEventListener('click', () => {
+    if (closeModal) closeModal.addEventListener('click', () => {
         authModal.style.display = 'none';
     });
     
@@ -199,17 +67,19 @@ function initAuthSystem() {
     });
     
     // Обработчики для вкладок
-    tabBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            const tabId = btn.getAttribute('data-tab');
-            switchAuthTab(tabId);
+    if (tabBtns.length > 0) {
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabId = btn.getAttribute('data-tab');
+                switchAuthTab(tabId);
+            });
         });
-    });
+    }
     
     // Обработчики форм
-    loginForm.addEventListener('submit', handleLogin);
-    registerForm.addEventListener('submit', handleRegister);
-    logoutBtn.addEventListener('click', handleLogout);
+    if (loginForm) loginForm.addEventListener('submit', handleLogin);
+    if (registerForm) registerForm.addEventListener('submit', handleRegister);
+    if (logoutBtn) logoutBtn.addEventListener('click', handleLogout);
 }
 
 // Инициализация формы настроек
@@ -218,13 +88,15 @@ function initSettingsForm() {
     loadSettingsToForm();
     
     // Обработчик сохранения настроек
-    savePreferencesBtn.addEventListener('click', saveUserPreferences);
+    if (savePreferencesBtn) {
+        savePreferencesBtn.addEventListener('click', saveUserPreferences);
+    }
     
     // Обработчики изменений в реальном времени
-    saveLocationPref.addEventListener('change', handleSettingChange);
-    notificationsPref.addEventListener('change', handleSettingChange);
-    temperatureUnitPref.addEventListener('change', handleSettingChange);
-    themeSelect.addEventListener('change', handleSettingChange);
+    if (saveLocationPref) saveLocationPref.addEventListener('change', handleSettingChange);
+    if (notificationsPref) notificationsPref.addEventListener('change', handleSettingChange);
+    if (temperatureUnitPref) temperatureUnitPref.addEventListener('change', handleSettingChange);
+    if (themeSelect) themeSelect.addEventListener('change', handleSettingChange);
 }
 
 // Загрузка настроек в форму
@@ -232,10 +104,10 @@ function loadSettingsToForm() {
     const settings = Settings.getAll();
     console.log('Загрузка настроек в форму:', settings);
     
-    saveLocationPref.checked = settings.saveLocation;
-    notificationsPref.checked = settings.notifications;
-    temperatureUnitPref.value = settings.temperatureUnit;
-    themeSelect.value = settings.theme;
+    if (saveLocationPref) saveLocationPref.checked = settings.saveLocation;
+    if (notificationsPref) notificationsPref.checked = settings.notifications;
+    if (temperatureUnitPref) temperatureUnitPref.value = settings.temperatureUnit;
+    if (themeSelect) themeSelect.value = settings.theme;
 }
 
 // Обработчик изменения настроек в форме
@@ -244,10 +116,10 @@ function handleSettingChange() {
     
     // Автоматически сохраняем настройки при изменении
     const newSettings = {
-        saveLocation: saveLocationPref.checked,
-        notifications: notificationsPref.checked,
-        temperatureUnit: temperatureUnitPref.value,
-        theme: themeSelect.value
+        saveLocation: saveLocationPref ? saveLocationPref.checked : true,
+        notifications: notificationsPref ? notificationsPref.checked : true,
+        temperatureUnit: temperatureUnitPref ? temperatureUnitPref.value : 'celsius',
+        theme: themeSelect ? themeSelect.value : 'light'
     };
     
     Settings.saveSettings(newSettings);
@@ -283,6 +155,9 @@ function checkAuthStatus() {
 
 // Переключение вкладок авторизации
 function switchAuthTab(tabId) {
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+    
     tabBtns.forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
     });
@@ -314,8 +189,12 @@ function handleLogin(e) {
         localStorage.setItem('weatherAppCurrentUser', JSON.stringify(currentUser));
         updateUIForUser();
         loadUserProfile();
-        authModal.style.display = 'none';
-        loginForm.reset();
+        
+        const authModal = document.getElementById('auth-modal');
+        if (authModal) authModal.style.display = 'none';
+        
+        const loginForm = document.getElementById('login-form');
+        if (loginForm) loginForm.reset();
         
         // Загружаем настройки пользователя
         if (users[email].preferences) {
@@ -384,8 +263,12 @@ function handleRegister(e) {
     localStorage.setItem('weatherAppCurrentUser', JSON.stringify(currentUser));
     updateUIForUser();
     loadUserProfile();
-    authModal.style.display = 'none';
-    registerForm.reset();
+    
+    const authModal = document.getElementById('auth-modal');
+    if (authModal) authModal.style.display = 'none';
+    
+    const registerForm = document.getElementById('register-form');
+    if (registerForm) registerForm.reset();
     
     showNotification('Регистрация прошла успешно!', 'success');
 }
@@ -401,39 +284,45 @@ function handleLogout() {
 
 // Обновление интерфейса в зависимости от статуса пользователя
 function updateUIForUser() {
+    const authBtn = document.getElementById('auth-btn');
+    const userInfo = document.getElementById('user-info');
+    const userName = document.getElementById('user-name');
+    
     if (currentUser) {
-        authBtn.classList.add('hidden');
-        userInfo.classList.remove('hidden');
-        userName.textContent = currentUser.name;
+        if (authBtn) authBtn.classList.add('hidden');
+        if (userInfo) userInfo.classList.remove('hidden');
+        if (userName) userName.textContent = currentUser.name;
     } else {
-        authBtn.classList.remove('hidden');
-        userInfo.classList.add('hidden');
+        if (authBtn) authBtn.classList.remove('hidden');
+        if (userInfo) userInfo.classList.add('hidden');
     }
 }
 
 // Загрузка профиля гостя
 function loadGuestProfile() {
     console.log('Загрузка гостевого профиля');
-    profileUserName.textContent = 'Гость';
-    profileUserEmail.textContent = 'Войдите в систему';
-    daysUsed.textContent = '0';
-    citiesSearched.textContent = '0';
-    totalSearches.textContent = '0';
+    if (profileUserName) profileUserName.textContent = 'Гость';
+    if (profileUserEmail) profileUserEmail.textContent = 'Войдите в систему';
+    if (daysUsed) daysUsed.textContent = '0';
+    if (citiesSearched) citiesSearched.textContent = '0';
+    if (totalSearches) totalSearches.textContent = '0';
     
-    searchHistory.innerHTML = '<div class="empty-state">Войдите в систему чтобы видеть историю поиска</div>';
+    if (searchHistory) {
+        searchHistory.innerHTML = '<div class="empty-state">Войдите в систему чтобы видеть историю поиска</div>';
+    }
     
     // Сбрасываем статистику
-    avgTemperature.textContent = '-';
-    rainyDays.textContent = '0';
-    sunnyDays.textContent = '0';
-    favoriteCity.textContent = '-';
+    if (avgTemperature) avgTemperature.textContent = '-';
+    if (rainyDays) rainyDays.textContent = '0';
+    if (sunnyDays) sunnyDays.textContent = '0';
+    if (favoriteCity) favoriteCity.textContent = '-';
     
     // Блокируем настройки для гостей
-    saveLocationPref.disabled = true;
-    notificationsPref.disabled = true;
-    temperatureUnitPref.disabled = true;
-    themeSelect.disabled = true;
-    savePreferencesBtn.disabled = true;
+    if (saveLocationPref) saveLocationPref.disabled = true;
+    if (notificationsPref) notificationsPref.disabled = true;
+    if (temperatureUnitPref) temperatureUnitPref.disabled = true;
+    if (themeSelect) themeSelect.disabled = true;
+    if (savePreferencesBtn) savePreferencesBtn.disabled = true;
     
     // Загружаем настройки по умолчанию в форму
     loadSettingsToForm();
@@ -449,8 +338,8 @@ function loadUserProfile() {
         console.log('Загрузка профиля пользователя:', userData.name);
         
         // Основная информация
-        profileUserName.textContent = userData.name;
-        profileUserEmail.textContent = currentUser.email;
+        if (profileUserName) profileUserName.textContent = userData.name;
+        if (profileUserEmail) profileUserEmail.textContent = currentUser.email;
         
         // Статистика использования
         updateUsageStatistics(userData);
@@ -473,11 +362,11 @@ function loadUserProfile() {
         loadSettingsToForm();
         
         // Разблокируем настройки
-        saveLocationPref.disabled = false;
-        notificationsPref.disabled = false;
-        temperatureUnitPref.disabled = false;
-        themeSelect.disabled = false;
-        savePreferencesBtn.disabled = false;
+        if (saveLocationPref) saveLocationPref.disabled = false;
+        if (notificationsPref) notificationsPref.disabled = false;
+        if (temperatureUnitPref) temperatureUnitPref.disabled = false;
+        if (themeSelect) themeSelect.disabled = false;
+        if (savePreferencesBtn) savePreferencesBtn.disabled = false;
         
         console.log('Профиль загружен успешно');
     } else {
@@ -490,15 +379,17 @@ function loadUserProfile() {
 function updateUsageStatistics(userData) {
     const joinDate = new Date(userData.joinDate);
     const daysSinceJoin = Math.floor((new Date() - joinDate) / (1000 * 60 * 60 * 24));
-    daysUsed.textContent = Math.max(1, daysSinceJoin);
+    if (daysUsed) daysUsed.textContent = Math.max(1, daysSinceJoin);
     
     const stats = userData.statistics || {};
-    citiesSearched.textContent = stats.citiesSearched || 0;
-    totalSearches.textContent = stats.totalSearches || 0;
+    if (citiesSearched) citiesSearched.textContent = stats.citiesSearched || 0;
+    if (totalSearches) totalSearches.textContent = stats.totalSearches || 0;
 }
 
 // Обновление истории поиска
 function updateSearchHistory(history) {
+    if (!searchHistory) return;
+    
     searchHistory.innerHTML = '';
     
     if (history && history.length === 0) {
@@ -543,16 +434,16 @@ function updateUserStatistics(stats) {
         const unit = Settings.get('temperatureUnit');
         if (unit === 'fahrenheit') {
             const fahrenheit = (stats.avgTemperature * 9/5) + 32;
-            avgTemperature.textContent = Math.round(fahrenheit) + '°F';
+            if (avgTemperature) avgTemperature.textContent = Math.round(fahrenheit) + '°F';
         } else {
-            avgTemperature.textContent = Math.round(stats.avgTemperature) + '°C';
+            if (avgTemperature) avgTemperature.textContent = Math.round(stats.avgTemperature) + '°C';
         }
     } else {
-        avgTemperature.textContent = '-';
+        if (avgTemperature) avgTemperature.textContent = '-';
     }
     
-    rainyDays.textContent = stats.rainyDays || 0;
-    sunnyDays.textContent = stats.sunnyDays || 0;
+    if (rainyDays) rainyDays.textContent = stats.rainyDays || 0;
+    if (sunnyDays) sunnyDays.textContent = stats.sunnyDays || 0;
     
     // Находим любимый город (самый частый поиск)
     if (currentUser && users[currentUser.email] && users[currentUser.email].searchHistory) {
@@ -569,14 +460,16 @@ function updateUserStatistics(stats) {
                 favorite = city;
             }
         }
-        favoriteCity.textContent = favorite || '-';
+        if (favoriteCity) favoriteCity.textContent = favorite || '-';
     } else {
-        favoriteCity.textContent = '-';
+        if (favoriteCity) favoriteCity.textContent = '-';
     }
 }
 
 // Обновление достижений
 function updateAchievements(userData) {
+    if (!achievementsGrid) return;
+    
     const stats = userData.statistics || {};
     const achievements = userData.achievements || {};
     
@@ -627,6 +520,8 @@ function updateAchievements(userData) {
 
 // Сброс достижений
 function resetAchievements() {
+    if (!achievementsGrid) return;
+    
     const achievementCards = achievementsGrid.querySelectorAll('.achievement-card');
     achievementCards.forEach(card => {
         card.classList.remove('unlocked');
@@ -638,16 +533,20 @@ function resetAchievements() {
 function saveUserPreferences() {
     if (currentUser && users[currentUser.email]) {
         const newSettings = {
-            saveLocation: saveLocationPref.checked,
-            notifications: notificationsPref.checked,
-            temperatureUnit: temperatureUnitPref.value,
-            theme: themeSelect.value
+            saveLocation: saveLocationPref ? saveLocationPref.checked : true,
+            notifications: notificationsPref ? notificationsPref.checked : true,
+            temperatureUnit: temperatureUnitPref ? temperatureUnitPref.value : 'celsius',
+            theme: themeSelect ? themeSelect.value : 'light'
         };
         
         console.log('Сохранение настроек пользователя:', newSettings);
         
         // Сохраняем в общую систему настроек
         if (Settings.saveSettings(newSettings)) {
+            // Также сохраняем в профиль пользователя
+            users[currentUser.email].preferences = newSettings;
+            localStorage.setItem('weatherAppUsers', JSON.stringify(users));
+            
             showNotification('Настройки сохранены успешно!', 'success');
         } else {
             showNotification('Ошибка при сохранении настроек', 'error');
@@ -681,17 +580,18 @@ function showNotification(message, type = 'info') {
     // Стили для уведомления
     notification.style.cssText = `
         position: fixed;
-        top: 20px;
-        right: 20px;
-        padding: 15px 20px;
-        border-radius: 8px;
+        top: 100px;
+        right: 30px;
+        padding: 20px 25px;
+        border-radius: 12px;
         color: white;
-        z-index: 1001;
+        z-index: 3000;
         font-weight: 500;
-        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
         animation: slideIn 0.3s ease;
-        max-width: 300px;
+        max-width: 350px;
         word-wrap: break-word;
+        backdrop-filter: blur(10px);
     `;
     
     // Цвета в зависимости от типа

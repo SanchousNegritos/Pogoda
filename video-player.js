@@ -1,99 +1,76 @@
-// Кастомный видеоплеер
 class VideoPlayer {
     constructor() {
-        this.video = document.getElementById('main-video');
+        this.video = document.getElementById('weather-video');
         this.playPauseBtn = document.querySelector('.play-pause');
-        this.timeline = document.querySelector('.timeline');
-        this.volumeSlider = document.querySelector('.volume-slider');
         this.volumeBtn = document.querySelector('.volume-btn');
+        this.volumeSlider = document.querySelector('.volume-slider');
+        this.progressBar = document.querySelector('.progress-bar');
         this.fullscreenBtn = document.querySelector('.fullscreen-btn');
-        this.currentTimeEl = document.querySelector('.current-time');
-        this.durationEl = document.querySelector('.duration');
-        this.timelineProgress = document.querySelector('.timeline-progress');
         
         this.init();
     }
     
     init() {
-        // Обработчики событий
+        // Обработчики кнопок
         this.playPauseBtn.addEventListener('click', () => this.togglePlay());
-        this.video.addEventListener('click', () => this.togglePlay());
-        this.timeline.addEventListener('input', () => this.seek());
-        this.volumeSlider.addEventListener('input', () => this.changeVolume());
         this.volumeBtn.addEventListener('click', () => this.toggleMute());
+        this.volumeSlider.addEventListener('input', () => this.setVolume());
         this.fullscreenBtn.addEventListener('click', () => this.toggleFullscreen());
         
-        // Обновление времени
-        this.video.addEventListener('timeupdate', () => this.updateTime());
-        this.video.addEventListener('loadedmetadata', () => this.updateDuration());
+        // Обработчики видео
+        this.video.addEventListener('click', () => this.togglePlay());
+        this.video.addEventListener('timeupdate', () => this.updateProgress());
+        this.video.addEventListener('loadedmetadata', () => this.setupProgress());
         
-        // Клавиатура
+        // Обработчики клавиатуры
         document.addEventListener('keydown', (e) => this.handleKeyPress(e));
         
-        // Обновление прогресса таймлайна
-        this.video.addEventListener('timeupdate', () => this.updateTimelineProgress());
+        // Обработчик прогресс-бара
+        this.progressBar.addEventListener('click', (e) => this.seek(e));
     }
     
     togglePlay() {
         if (this.video.paused) {
             this.video.play();
-            this.playPauseBtn.textContent = '❚❚';
+            this.playPauseBtn.textContent = '⏸️';
         } else {
             this.video.pause();
-            this.playPauseBtn.textContent = '▶';
+            this.playPauseBtn.textContent = '▶️';
         }
-    }
-    
-    seek() {
-        const time = (this.video.duration * this.timeline.value) / 100;
-        this.video.currentTime = time;
-    }
-    
-    changeVolume() {
-        this.video.volume = this.volumeSlider.value;
-        this.updateVolumeIcon();
     }
     
     toggleMute() {
         this.video.muted = !this.video.muted;
-        this.volumeSlider.value = this.video.muted ? 0 : this.video.volume;
-        this.updateVolumeIcon();
+        this.volumeBtn.textContent = this.video.muted ? '🔇' : '🔊';
     }
     
-    updateVolumeIcon() {
-        if (this.video.muted || this.video.volume === 0) {
-            this.volumeBtn.textContent = '🔇';
-        } else if (this.video.volume < 0.5) {
-            this.volumeBtn.textContent = '🔈';
-        } else {
-            this.volumeBtn.textContent = '🔊';
-        }
+    setVolume() {
+        this.video.volume = this.volumeSlider.value / 100;
+        this.volumeBtn.textContent = this.video.volume === 0 ? '🔇' : '🔊';
     }
     
     toggleFullscreen() {
         if (!document.fullscreenElement) {
-            this.video.parentElement.requestFullscreen();
+            this.video.parentElement.requestFullscreen().catch(err => {
+                console.log(`Ошибка полноэкранного режима: ${err.message}`);
+            });
         } else {
             document.exitFullscreen();
         }
     }
     
-    updateTime() {
-        const minutes = Math.floor(this.video.currentTime / 60);
-        const seconds = Math.floor(this.video.currentTime % 60);
-        this.currentTimeEl.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+    setupProgress() {
+        this.progressBar.max = this.video.duration;
     }
     
-    updateDuration() {
-        const minutes = Math.floor(this.video.duration / 60);
-        const seconds = Math.floor(this.video.duration % 60);
-        this.durationEl.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+    updateProgress() {
+        this.progressBar.value = this.video.currentTime;
     }
     
-    updateTimelineProgress() {
-        const value = (this.video.currentTime / this.video.duration) * 100;
-        this.timeline.value = value;
-        this.timelineProgress.style.width = value + '%';
+    seek(e) {
+        const rect = this.progressBar.getBoundingClientRect();
+        const pos = (e.clientX - rect.left) / rect.width;
+        this.video.currentTime = pos * this.video.duration;
     }
     
     handleKeyPress(e) {
@@ -103,11 +80,11 @@ class VideoPlayer {
                 e.preventDefault();
                 this.togglePlay();
                 break;
-            case 'f':
-                this.toggleFullscreen();
-                break;
             case 'm':
                 this.toggleMute();
+                break;
+            case 'f':
+                this.toggleFullscreen();
                 break;
             case 'arrowleft':
                 this.video.currentTime -= 5;
@@ -116,14 +93,12 @@ class VideoPlayer {
                 this.video.currentTime += 5;
                 break;
             case 'arrowup':
-                this.video.volume = Math.min(1, this.video.volume + 0.1);
-                this.volumeSlider.value = this.video.volume;
-                this.updateVolumeIcon();
+                this.video.volume = Math.min(this.video.volume + 0.1, 1);
+                this.volumeSlider.value = this.video.volume * 100;
                 break;
             case 'arrowdown':
-                this.video.volume = Math.max(0, this.video.volume - 0.1);
-                this.volumeSlider.value = this.video.volume;
-                this.updateVolumeIcon();
+                this.video.volume = Math.max(this.video.volume - 0.1, 0);
+                this.volumeSlider.value = this.video.volume * 100;
                 break;
         }
     }
